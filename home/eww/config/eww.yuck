@@ -1,0 +1,64 @@
+(defwindow bar
+  :monitor 0
+  :geometry (geometry :x "0%" :y "10px" :width "98%" :height "40px" :anchor "top center")
+  :stacking "fg"
+  :exclusive true
+  (bar))
+
+(defwidget bar []
+  (centerbox :class "bar"
+    (left)
+    (center)
+    (right)))
+
+(defwidget left []
+  (box :class "left" :halign "start" :space-evenly false :spacing 15
+    (workspaces)
+    (window-title)))
+
+(defwidget center []
+  (box :class "center" :halign "center"
+    (label :text {time})))
+
+(defwidget right []
+  (box :class "right" :halign "end" :space-evenly false :spacing 15
+    (systray :class "tray" :spacing 8)
+    (volume)
+    (network)
+    (battery)
+    (date)))
+
+(defwidget workspaces []
+  (box :class "workspaces" :spacing 5
+    (for ws in {workspaces-list}
+      (button :class {ws.active ? "ws active" : "ws"}
+              :onclick "hyprctl dispatch workspace ${ws.id}"
+        {ws.id}))))
+
+(defwidget window-title []
+  (label :class "window-title" :limit-width 40 :text {window-title}))
+
+(defwidget volume []
+  (box :class "volume" :space-evenly false
+    (label :text {volume-icon})
+    (label :text "${volume}%")))
+
+(defwidget network []
+  (label :class "network" :text {network-icon}))
+
+(defwidget battery []
+  (label :class "battery" :text "${battery-icon} ${battery}%" :visible {battery != ""}))
+
+(defwidget date []
+  (label :class "date" :text {date}))
+
+; Variables
+(defpoll time :interval "1s" "date '+%H:%M:%S'")
+(defpoll date :interval "60s" "date '+%a %d %b'")
+(defpoll volume :interval "1s" "pamixer --get-volume")
+(defpoll volume-icon :interval "1s" "[ $(pamixer --get-mute) = true ] && echo '󰖁' || echo '󰕾'")
+(defpoll battery :interval "30s" "cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo ''")
+(defpoll battery-icon :interval "30s" "cat /sys/class/power_supply/BAT0/status 2>/dev/null | grep -q Charging && echo '󰂄' || echo '󰁹'")
+(defpoll network-icon :interval "5s" "nmcli -t -f TYPE,STATE dev | grep -q wifi:connected && echo '󰤨' || echo '󰤭'")
+(defpoll window-title :interval "0.5s" "hyprctl activewindow -j | jq -r '.title // "Desktop"'")
+(deflisten workspaces-list "scripts/workspaces.sh")

@@ -1,0 +1,41 @@
+* { all: unset; font-family: "JetBrainsMono Nerd Font", monospace; font-size: 13px; }
+
+$bg: #1e1e2e;
+$fg: #cdd6f4;
+$accent: #89b4fa;
+$accent2: #cba6f7;
+$surface: #313244;
+
+.bar {
+  background: $bg;
+  border-radius: 12px;
+  padding: 0 15px;
+  border: 2px solid $surface;
+}
+
+.left, .center, .right { padding: 5px 10px; }
+
+.workspaces {
+  .ws {
+    padding: 2px 10px;
+    border-radius: 8px;
+    color: $fg;
+    &:hover { background: $surface; }
+    &.active { background: $accent; color: $bg; font-weight: bold; }
+  }
+}
+
+.window-title { color: $fg; opacity: 0.8; }
+
+.volume, .network, .battery, .date {
+  padding: 2px 8px;
+  color: $fg;
+}
+
+.tray { padding: 0 5px; }
+
+.center label {
+  font-size: 14px;
+  font-weight: bold;
+  color: $accent;
+}
